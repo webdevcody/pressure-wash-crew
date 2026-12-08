@@ -35,6 +35,8 @@ export interface NozzleDef {
   falloffStart: number
   /** One-line HUD description. */
   blurb: string
+  /** On the gun from the start; other tips are unlocked by upgrades (progression/upgrades/). */
+  starter?: boolean
 }
 
 export const NOZZLES: NozzleDef[] = [
@@ -82,6 +84,7 @@ export const NOZZLES: NozzleDef[] = [
     reach: 8,
     falloffStart: 2.5,
     blurb: 'All-rounder for everyday grime',
+    starter: true,
   },
   {
     id: 'wide40',
@@ -97,6 +100,7 @@ export const NOZZLES: NozzleDef[] = [
     reach: 5,
     falloffStart: 1.5,
     blurb: 'Fastest on light grime and mildew, up close',
+    starter: true,
   },
   {
     id: 'soap',

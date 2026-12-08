@@ -78,7 +78,14 @@ async function openGame(context) {
 const hasDebug = (page) => page.evaluate(() => typeof window.__pwc?.pose === 'function')
 
 async function startRun(page) {
-  if (await page.$('#start-button')) {
+  // Builds with jobs: start the full-backyard job (the whole level) directly.
+  // Older builds: click Start on the menu.
+  if (await page.evaluate(() => typeof window.__pwc?.startJob === 'function')) {
+    if (await page.evaluate(() => window.__pwc.game.getState().phase !== 'playing')) {
+      await page.evaluate(() => window.__pwc.startJob())
+      await sleep(800)
+    }
+  } else if (await page.$('#start-button')) {
     await page.click('#start-button')
     await sleep(800)
   }

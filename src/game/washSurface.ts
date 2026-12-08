@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { HARDNESS, SOAPED_HARDNESS, cleaningPower, layoutStains, type SurfaceKind } from './stains'
+import { HARDNESS, SOAPED_HARDNESS, cleaningPower, layoutStains, type LayoutOptions, type SurfaceKind } from './stains'
+import { MAX_PATCHES } from './stainPainter'
 import { buildHoleMask, clearHoles, type HoleMask, type HoleRect } from './surfaceHoles'
 import { makeValueNoise, mulberry32 } from './noise'
 
@@ -7,6 +8,13 @@ import { makeValueNoise, mulberry32 } from './noise'
 export const TEXELS_PER_METER = 32
 /** A texel counts as clean once its dirt drops below this. */
 export const CLEAN_THRESHOLD = 0.12
+/**
+ * A patch counts as cleared once at most this fraction of its texels is
+ * left; the last specks then pop clean on their own, so nobody hunts pixels.
+ */
+export const PATCH_DONE_FRACTION = 0.06
+/** Most cleared patches queued between two drains (see takeClearedPatches). */
+const CLEARED_QUEUE = 64
 /** Soap foam tint (blue so soaped dirt never reads as clean). */
 const FOAM: [number, number, number] = [150, 205, 250]
 
@@ -53,6 +61,21 @@ export class WashSurface {
   readonly dirt: Float32Array
   /** Stain type per texel (index into STAINS). */
   readonly stain: Uint8Array
+  /** Patch id per texel (0 = base layer). Each patch pays out once cleared. */
+  readonly patch: Uint16Array
+  /** Per patch: its stain type, texels still dirty, and the count at which it's cleared. */
+  readonly patchType = new Uint8Array(MAX_PATCHES)
+  readonly patchLeft = new Int32Array(MAX_PATCHES)
+  private readonly patchDoneAt = new Int32Array(MAX_PATCHES)
+  /** Per patch: texel bounding box [x0, y0, x1, y1], for the final pop and for popups. */
+  readonly patchBox = new Int16Array(MAX_PATCHES * 4)
+  /** Patch ids in use this layout are 1..patchCount. */
+  patchCount = 0
+  /** Patches cleared since the last takeClearedPatches() (ring of patch ids). */
+  private readonly cleared = new Uint16Array(CLEARED_QUEUE)
+  private clearedLen = 0
+  /** Base-layer (non-patch) texels cleaned since the last takeBaseCleaned(). */
+  private baseCleaned = 0
   /** Soap per texel, 0..1. */
   readonly soap: Float32Array
   readonly texture: THREE.DataTexture
@@ -74,6 +97,7 @@ export class WashSurface {
     const n = this.w * this.h
     this.dirt = new Float32Array(n)
     this.stain = new Uint8Array(n)
+    this.patch = new Uint16Array(n)
     this.soap = new Float32Array(n)
     this.stainRGB = new Uint8Array(n * 3)
     this.pixels = new Uint8Array(n * 4)
@@ -103,30 +127,115 @@ export class WashSurface {
     return this.cleanCount / this.total
   }
 
-  /** Fresh dirt with a new random stain layout for `seed`. */
-  reset(seed: number) {
+  /**
+   * Fresh dirt with a new random stain layout for `seed`. `opts` picks which
+   * stain types appear and how many (the current job's); default is all.
+   */
+  reset(seed: number, opts: LayoutOptions = { allowed: null, density: 1 }) {
     const rand = mulberry32((Math.imul(this.def.seed, 0x9e3779b1) ^ Math.imul(seed | 0, 0x85ebca6b)) >>> 0)
-    layoutStains(
-      { w: this.w, h: this.h, tpm: TEXELS_PER_METER, stain: this.stain, rgb: this.stainRGB, noise: this.noise },
+    this.patchCount = layoutStains(
+      { w: this.w, h: this.h, tpm: TEXELS_PER_METER, stain: this.stain, patch: this.patch, rgb: this.stainRGB, noise: this.noise },
       this.def.kind,
       this.dirtRGB,
       rand,
+      opts,
     )
     this.dirt.fill(1)
     this.soap.fill(0)
     clearHoles(this.holes, this.dirt)
     this.cleanCount = 0
+    this.countPatches()
     for (let i = 0; i < this.dirt.length; i++) this.paint(i)
     this.texture.needsUpdate = true
   }
 
-  /** Instantly clean everything (debug helper). */
+  /** Instantly clean everything (debug helper, and surfaces a job doesn't use). Pays nothing. */
   cleanAll() {
     this.dirt.fill(0)
     this.soap.fill(0)
     this.cleanCount = this.total
+    this.patchLeft.fill(0)
+    this.clearedLen = 0
+    this.baseCleaned = 0
     for (let i = 0; i < this.dirt.length; i++) this.paint(i)
     this.texture.needsUpdate = true
+  }
+
+  /**
+   * Patch ids cleared since the last call. Pass a callback; it gets each id
+   * (look up patchType / patchBox). Allocation-free.
+   */
+  takeClearedPatches(fn: (surface: WashSurface, patch: number) => void) {
+    for (let k = 0; k < this.clearedLen; k++) fn(this, this.cleared[k])
+    this.clearedLen = 0
+  }
+
+  /** Base-layer texels cleaned since the last call. */
+  takeBaseCleaned(): number {
+    const n = this.baseCleaned
+    this.baseCleaned = 0
+    return n
+  }
+
+  /** Tally each patch's dirty texels and bounding box after a layout. */
+  private countPatches() {
+    const n = this.patchCount + 1
+    this.patchLeft.fill(0, 0, n)
+    const box = this.patchBox
+    for (let k = 0; k < n; k++) {
+      box[k * 4] = 32767
+      box[k * 4 + 1] = 32767
+      box[k * 4 + 2] = -1
+      box[k * 4 + 3] = -1
+    }
+    for (let y = 0; y < this.h; y++) {
+      for (let x = 0; x < this.w; x++) {
+        const i = y * this.w + x
+        const k = this.patch[i]
+        if (k === 0 || this.dirt[i] < CLEAN_THRESHOLD) continue
+        this.patchLeft[k]++
+        this.patchType[k] = this.stain[i]
+        const o = k * 4
+        if (x < box[o]) box[o] = x
+        if (y < box[o + 1]) box[o + 1] = y
+        if (x > box[o + 2]) box[o + 2] = x
+        if (y > box[o + 3]) box[o + 3] = y
+      }
+    }
+    for (let k = 1; k < n; k++) this.patchDoneAt[k] = Math.floor(this.patchLeft[k] * PATCH_DONE_FRACTION)
+    this.clearedLen = 0
+    this.baseCleaned = 0
+  }
+
+  /** A texel just went clean: count it toward its patch, or toward the base layer. */
+  private onTexelCleaned(i: number) {
+    this.cleanCount++
+    const k = this.patch[i]
+    if (k === 0) {
+      this.baseCleaned++
+      return
+    }
+    if (this.patchLeft[k] <= 0) return
+    if (--this.patchLeft[k] > this.patchDoneAt[k]) return
+    this.patchLeft[k] = 0
+    this.popPatch(k)
+    if (this.clearedLen < CLEARED_QUEUE) this.cleared[this.clearedLen++] = k
+  }
+
+  /** Clean the last specks of a cleared patch. */
+  private popPatch(k: number) {
+    const o = k * 4
+    const box = this.patchBox
+    for (let y = box[o + 1]; y <= box[o + 3]; y++) {
+      for (let x = box[o]; x <= box[o + 2]; x++) {
+        const i = y * this.w + x
+        if (this.patch[i] !== k || this.dirt[i] < CLEAN_THRESHOLD) continue
+        this.dirt[i] = 0
+        this.cleanCount++
+        this.paint(i)
+      }
+    }
+    this.dirty = true
   }
 
   /** Texel index under a UV, or -1. */
@@ -172,8 +281,8 @@ export class WashSurface {
         const falloff = 1 - Math.sqrt(d2) / r
         const after = Math.max(0, before - amount * power * falloff * falloff)
         this.dirt[i] = after
-        if (before >= CLEAN_THRESHOLD && after < CLEAN_THRESHOLD) this.cleanCount++
         this.paint(i)
+        if (before >= CLEAN_THRESHOLD && after < CLEAN_THRESHOLD) this.onTexelCleaned(i)
         this.dirty = true
       }
     }

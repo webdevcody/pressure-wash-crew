@@ -4,6 +4,9 @@ import { runtime } from '../game/runtime'
 import type { WashSurface } from '../game/washSurface'
 import { emitSurfaceCleaned } from '../game/surfaceEvents'
 import { renderDing } from '../effects/ding'
+import { useProgress } from '../game/progression/progress'
+import { UPGRADES } from '../game/progression/upgrades'
+import { FULL_JOB_ID } from '../game/progression/jobs'
 
 /**
  * Debug/automation hooks, used by `scripts/pr/` to put the camera in fixed
@@ -23,6 +26,14 @@ export function installDebugApi() {
   ;(window as unknown as Record<string, unknown>).__pwc = {
     game: useGame,
     runtime,
+    /** Career store: money, owned upgrades, job records. */
+    progress: useProgress,
+    /** Start a job by id (default: the full backyard, i.e. the whole level). */
+    startJob: (id: string = FULL_JOB_ID) => useGame.getState().startJob(id),
+    giveMoney: (n: number) => useProgress.getState().addMoney(n),
+    /** Own every upgrade. */
+    unlockAll: () => useProgress.setState({ owned: UPGRADES.map((u) => u.id) }),
+    resetSave: () => useProgress.getState().reset(),
     cleanAll: () => runtime.surfaces.forEach((s) => s.cleanAll()),
     /** Fully clean one surface by id (fires the wall-finished celebration). */
     cleanSurface: (id: string) => runtime.surfaces.find((s) => s.def.id === id)?.cleanAll(),

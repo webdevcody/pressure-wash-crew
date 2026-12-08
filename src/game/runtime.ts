@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { RapierRigidBody } from '@react-three/rapier'
 import type { WashSurface } from './washSurface'
+import { DEFAULT_MODIFIERS, type Modifiers } from './progression/modifiers'
 
 /**
  * Mutable, per-frame game data that should not trigger React renders.
@@ -22,6 +23,10 @@ export const runtime = {
   grounded: false,
   /** Increments each time a jump actually starts. */
   jumpCount: 0,
+  /** Owned upgrades' combined multipliers (kept current by progression/gear.ts). */
+  modifiers: { ...DEFAULT_MODIFIERS } as Modifiers,
+  /** Indices into NOZZLES the player owns, in order (kept current by progression/gear.ts). */
+  ownedNozzles: [] as number[],
 }
 
 export function totalRemaining(): number {

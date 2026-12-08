@@ -15,11 +15,16 @@ import {
 } from './yard/yardMaterials'
 import { runtime, totalRemaining } from '../game/runtime'
 import { FINISH_THRESHOLD, useGame } from '../game/store'
+import { FULL_JOB_ID, jobById } from '../game/progression/jobs'
+import { jobStains } from '../game/progression/gear'
+import { drainPayouts } from '../game/progression/payouts'
+import { checkSurfaceCompletion } from '../game/surfaceEvents'
 import { House, sidingLook } from './House'
 
 export function Level() {
   const runId = useGame((s) => s.runId)
   const seed = useGame((s) => s.seed)
+  const jobId = useGame((s) => s.jobId)
   const group = useRef<THREE.Group>(null)
 
   const washSurfaces = useMemo(() => surfaceDefs.map((d) => new WashSurface(d)), [])
@@ -29,9 +34,8 @@ export function Level() {
   const washMaterials = useMemo(() => washSurfaces.map((s) => washMaterialFor(s, yardTex)), [washSurfaces, yardTex])
   const yardBlocks = useMemo(() => mergedBlockGeometries(blocks), [])
 
-  // Publish surfaces + raycast targets for the washer.
+  // Publish raycast targets for the washer.
   useEffect(() => {
-    runtime.surfaces = washSurfaces
     const targets: THREE.Object3D[] = []
     group.current?.traverse((o) => {
       if ((o as THREE.Mesh).isMesh && o.userData.raycastable) targets.push(o)
@@ -44,10 +48,21 @@ export function Level() {
     }
   }, [washSurfaces])
 
-  // Fresh dirt and a new stain layout every run.
+  // Every run: the job's surfaces get fresh dirt with its stain types; the
+  // rest start clean and don't count. runtime.surfaces = the job's surfaces.
   useEffect(() => {
-    washSurfaces.forEach((s) => s.reset(seed))
-  }, [runId, seed, washSurfaces])
+    const job = jobById(jobId) ?? jobById(FULL_JOB_ID)
+    const opts = {
+      allowed: job ? new Set(jobStains(job)) : null,
+      density: job?.density ?? 1,
+    }
+    const active = washSurfaces.filter((s) => !job || job.surfaces === 'all' || job.surfaces.includes(s.def.id))
+    for (const s of washSurfaces) {
+      if (active.includes(s)) s.reset(seed, opts)
+      else s.cleanAll()
+    }
+    runtime.surfaces = active
+  }, [runId, seed, jobId, washSurfaces])
 
   return (
     <group ref={group}>
@@ -100,7 +115,7 @@ export function Level() {
         </mesh>
       ))}
 
-      <ProgressTracker />
+      <ProgressTracker surfaces={washSurfaces} />
     </group>
   )
 }
@@ -130,10 +145,10 @@ function washMaterialFor(surface: WashSurface, tex: YardTextures): THREE.Materia
 }
 
 /** Uploads painted textures each frame and reports progress ~10x/sec. */
-function ProgressTracker() {
+function ProgressTracker({ surfaces }: { surfaces: WashSurface[] }) {
   const acc = useRef(0)
   useFrame((_, dt) => {
-    for (const s of runtime.surfaces) s.flush()
+    for (const s of surfaces) s.flush()
     const game = useGame.getState()
     if (game.phase !== 'playing') return
     if (!game.paused) game.addTime(dt)
@@ -146,6 +161,9 @@ function ProgressTracker() {
       runtime.surfaces.map((s) => ({ id: s.def.id, name: s.def.name, cleanFraction: s.cleanFraction })),
     )
     if (remaining <= FINISH_THRESHOLD) {
+      // Pay out the last patches and spotless bonuses before the payday screen.
+      drainPayouts()
+      checkSurfaceCompletion()
       document.exitPointerLock?.()
       game.finishRun()
     }
