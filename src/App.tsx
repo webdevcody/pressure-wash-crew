@@ -14,6 +14,7 @@ import { useGame } from './game/store'
 import { installDebugApi, statsOverlay } from './dev/debug'
 import { VIEW_FAR } from './game/atmosphere'
 import { SceneFeatures } from './scene/SceneFeatures'
+import { PhysicsFeatures } from './scene/physics/PhysicsFeatures'
 
 export function App() {
   const phase = useGame((s) => s.phase)
@@ -41,6 +42,7 @@ export function App() {
           <Physics gravity={[0, -20, 0]} updatePriority={PHYSICS_PRIORITY}>
             <Level />
             <Player />
+            <PhysicsFeatures />
           </Physics>
         </Suspense>
         <Washer />

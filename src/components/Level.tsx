@@ -20,11 +20,14 @@ import { jobStains } from '../game/progression/gear'
 import { drainPayouts } from '../game/progression/payouts'
 import { checkSurfaceCompletion } from '../game/surfaceEvents'
 import { House, sidingLook } from './House'
+import { placeOf } from '../game/places'
 
 export function Level() {
   const runId = useGame((s) => s.runId)
   const seed = useGame((s) => s.seed)
   const jobId = useGame((s) => s.jobId)
+  // Hidden while the player is at the van and store (game/places.ts).
+  const here = useGame((s) => placeOf(s.phase) === 'yard')
   const group = useRef<THREE.Group>(null)
 
   const washSurfaces = useMemo(() => surfaceDefs.map((d) => new WashSurface(d)), [])
@@ -65,7 +68,7 @@ export function Level() {
   }, [runId, seed, jobId, washSurfaces])
 
   return (
-    <group ref={group}>
+    <group ref={group} visible={here}>
       {/* Ground */}
       <RigidBody type="fixed" colliders={false}>
         <CuboidCollider args={[20, 0.5, 20]} position={[0, -0.5, 0]} />

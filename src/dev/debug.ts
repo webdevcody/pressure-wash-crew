@@ -8,6 +8,7 @@ import { earn } from '../game/progression/earnings'
 import { useProgress } from '../game/progression/progress'
 import { UPGRADES } from '../game/progression/upgrades'
 import { FULL_JOB_ID } from '../game/progression/jobs'
+import { interactableById } from '../game/lot/interact'
 
 /**
  * Debug/automation hooks, used by `scripts/pr/` to put the camera in fixed
@@ -47,6 +48,8 @@ export function installDebugApi() {
     },
     /** The wall-finished chime as mono 44.1 kHz samples. */
     renderDing: async () => Array.from(await renderDing()),
+    /** World box of something at the lot: 'store:<upgradeId>', 'van:nozzle:<id>', 'van:upgrade:<id>', 'job-board'. */
+    lotBox: (id: string) => interactableById(id)?.box ?? null,
     /** Move the player to a fixed spot and look direction (radians). */
     pose: (x: number, y: number, z: number, yaw = 0, pitch = 0) => {
       const b = runtime.player
