@@ -50,3 +50,5 @@ Add a feature through its own files, not by editing a shared list. Merges that d
 - Jobs, upgrades and store sections: add `src/game/progression/{jobs,upgrades,sections}/<nn>-<id>.ts`. Money rules and the `payScale` / `priceScale` dials live only in `src/game/progression/economy.ts`. See `src/game/progression/README.md`.
 - New kind of upgrade effect: add a key to `src/game/progression/modifiers.ts` and read `runtime.modifiers.<key>` where it applies.
 - Paying the player or reacting to pay: call `earn()` / subscribe with `onEarn` in `src/game/progression/earnings.ts` (popups, sounds and the wallet listen there; don't hook the washer).
+- How cash feels (popup sizes and timing, wallet count speed, coin sounds per reason, streak pitches, sparkles): `src/effects/cash/config.ts`. A new earn reason gets a default style; a new cash sound goes in `CASH_SOUNDS` (`src/audio/coins.ts`). `<Wallet />` (`src/effects/cash/Wallet.tsx`) is the counting money display for any screen.
+- HUD overlays (shown only during a job): add `src/hud/<nn>-<feature>.tsx` default-exporting a component; `HudFeatures` mounts it. Don't import it into `Hud.tsx`.

@@ -1,0 +1,2 @@
+/* Counting wallet (Wallet.tsx). Scales from its right edge, where the HUD anchors it. */
+.wallet { display: inline-block; transform-origin: 100% 50%; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,12 @@
+{
+  "$comment": "Cash feedback: +$ popups, the merged grime ticker, the counting wallet and stain sparkles, fired through the debug earn() (the same path as real payouts) every 0.7 s so the screenshot, taken after the perf sample, catches them. The timer stops itself once the next view moves the camera or leaves the job.",
+  "views": [
+    {
+      "name": "cash-popups",
+      "phase": "playing",
+      "pose": { "pos": [2.1, 1, -0.8], "lookAt": [2.1, 0.9, -3] },
+      "eval": "(() => { const g = window.__pwc; if (!g?.earn) return; const s = g.runtime.surfaces.find((x) => x.def.id === 'house-front'); const yaw = g.runtime.look.yaw; const names = ['Mildew', 'Oil stain', 'Stuck-on', 'Streak']; let n = 0; const id = setInterval(() => { if (g.runtime.look.yaw !== yaw || g.game.getState().phase !== 'playing') return clearInterval(id); const k = 1 + (n % Math.max(1, s.patchCount)); g.earn({ reason: 'grime', amount: 2 + (n % 3), scaled: true, label: 'Grime' }); g.earn({ reason: 'stain', amount: [12, 30, 18, 8][n % 4], label: names[n % 4], surface: s, patch: k, stain: s.patchType[k] }); n++ }, 700) })()",
+      "settleMs": 350
+    }
+  ]
+}

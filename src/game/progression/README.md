@@ -11,6 +11,7 @@ Everything here is data. Add content by adding a file; tune it by changing numbe
 | A stain type | `src/game/stain-types/<nn>-<id>.ts` (see the README there) |
 | A new kind of upgrade effect | a key in `modifiers.ts`, then read `runtime.modifiers.<key>` where it applies |
 | A new way to earn cash | call `earn()` from `earnings.ts` |
+| How payouts look and sound (popups, wallet count, coin sounds, sparkles) | `src/effects/cash/config.ts` |
 
 - **Progress** (`progress.ts`): a zustand store with money, owned upgrades and per-job records, saved to `localStorage` under `pwc.save.v1`. Unknown ids in a save are dropped on load, so renaming or deleting content never breaks a save. `?perf` (PR captures) and `?fresh` use a throwaway save.
 - **Gear** (`gear.ts`): owned nozzles and the combined modifiers, kept in `runtime.modifiers` for per-frame code, plus `gearCheck(job)`, which works out from stain hardness and tip pressure whether the player can clean everything on a job. New stains and upgrades are checked automatically.

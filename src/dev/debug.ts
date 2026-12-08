@@ -4,6 +4,7 @@ import { runtime } from '../game/runtime'
 import type { WashSurface } from '../game/washSurface'
 import { emitSurfaceCleaned } from '../game/surfaceEvents'
 import { renderDing } from '../effects/ding'
+import { earn } from '../game/progression/earnings'
 import { useProgress } from '../game/progression/progress'
 import { UPGRADES } from '../game/progression/upgrades'
 import { FULL_JOB_ID } from '../game/progression/jobs'
@@ -31,6 +32,8 @@ export function installDebugApi() {
     /** Start a job by id (default: the full backyard, i.e. the whole level). */
     startJob: (id: string = FULL_JOB_ID) => useGame.getState().startJob(id),
     giveMoney: (n: number) => useProgress.getState().addMoney(n),
+    /** Pay through earn() like the game does, so popups, sounds and the wallet react. */
+    earn,
     /** Own every upgrade. */
     unlockAll: () => useProgress.setState({ owned: UPGRADES.map((u) => u.id) }),
     resetSave: () => useProgress.getState().reset(),
