@@ -1,5 +1,5 @@
 // Walkthrough for the progression foundation: base screen -> job board ->
-// take a job -> stains pay out as they're cleared -> payday -> buy a tip in
+// take a job -> stains pay out as they're cleared -> payday -> buy boots in
 // the hardware store -> a harder job unlocks.
 // Run: pnpm pr:capture --scenario scripts/pr/scenarios/progression.mjs
 const Y = 0.85
@@ -39,7 +39,7 @@ export default async ({ page, sleep, pose, spray, debug }) => {
   await sleep(1000)
   await page.click('#tab-store')
   await sleep(1500)
-  await page.click('#buy-tip-line15')
+  await page.click('#buy-work-boots')
   await sleep(1500)
   await page.click('#tab-van')
   await sleep(1500)
