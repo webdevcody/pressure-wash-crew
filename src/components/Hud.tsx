@@ -1,12 +1,17 @@
 import { formatTime, useGame } from '../game/store'
 import { AimHint, Crosshair, NozzlePicker } from './NozzleHud'
 import { HudHint } from './ControlsHelp'
+import { jobById } from '../game/progression/jobs'
+import { useProgress } from '../game/progression/progress'
+import { formatMoney } from '../game/progression/economy'
 
 export function Hud() {
   const elapsed = useGame((s) => s.elapsed)
   const remaining = useGame((s) => s.remaining)
   const surfaces = useGame((s) => s.surfaces)
-  const bestTime = useGame((s) => s.bestTime)
+  const job = jobById(useGame((s) => s.jobId))
+  const bestTime = useProgress((s) => (job ? (s.jobs[job.id]?.bestTime ?? null) : null))
+  const money = useProgress((s) => s.money)
   const pct = Math.max(0, remaining * 100)
 
   return (
@@ -25,6 +30,10 @@ export function Hud() {
       <div className="hud-timer">
         <div className="hud-time">{formatTime(elapsed)}</div>
         {bestTime != null && <div className="hud-best">Best {formatTime(bestTime)}</div>}
+        {job && <div className="hud-best">Par {formatTime(job.parTime)}</div>}
+        <div className="hud-money" id="hud-money">
+          {formatMoney(money)}
+        </div>
       </div>
 
       <ul className="hud-surfaces">

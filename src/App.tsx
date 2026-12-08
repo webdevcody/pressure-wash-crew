@@ -9,6 +9,7 @@ import { Washer } from './components/Washer'
 import { Hud } from './components/Hud'
 import { CleanToast } from './effects/CleanToast'
 import { MenuScreen, PauseScreen, ScoreScreen } from './components/Screens'
+import { BaseScreen } from './components/base/BaseScreen'
 import { useGame } from './game/store'
 import { installDebugApi, statsOverlay } from './dev/debug'
 import { VIEW_FAR } from './game/atmosphere'
@@ -51,6 +52,7 @@ export function App() {
       {phase === 'playing' && <CleanToast />}
       {phase === 'playing' && paused && <PauseScreen />}
       {phase === 'menu' && <MenuScreen />}
+      {phase === 'base' && <BaseScreen />}
       {phase === 'finished' && <ScoreScreen />}
     </>
   )

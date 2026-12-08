@@ -135,7 +135,7 @@ export function Player() {
     const len = Math.hypot(fx, fz) || 1
     const moving = fx !== 0 || fz !== 0
     const sprinting = moving && (k.has('ShiftLeft') || k.has('ShiftRight'))
-    const speed = sprinting ? RUN_SPEED : WALK_SPEED
+    const speed = (sprinting ? RUN_SPEED : WALK_SPEED) * runtime.modifiers.moveSpeed
     sprintingNow.current = active && sprinting
     const yaw = runtime.look.yaw
     const sin = Math.sin(yaw)

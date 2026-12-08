@@ -57,3 +57,6 @@ button {
 button:hover { background: #63bbfa; }
 button.secondary { background: #2c3a48; color: #fff; }
 button.secondary:hover { background: #3a4b5d; }
+.hud-money { margin-top: 6px; font-size: 26px; font-weight: 800; color: #7ee787; font-variant-numeric: tabular-nums; }
+.payday { min-width: 380px; }
+.score-row.total { font-weight: 800; color: #7ee787; border-bottom-width: 2px; }

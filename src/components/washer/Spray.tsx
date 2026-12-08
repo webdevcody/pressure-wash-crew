@@ -62,6 +62,9 @@ export function Spray() {
     if (!g.spraying || g.phase !== 'playing' || g.paused) return
     const dt = Math.min(rawDt, 0.1)
     const n = NOZZLES[g.nozzle]
+    // Owned upgrades (progression/gear.ts).
+    const mods = runtime.modifiers
+    const reach = n.reach * mods.reach
 
     camera.getWorldDirection(tmpDir)
     tmpRight.set(1, 0, 0).applyQuaternion(camera.quaternion)
@@ -75,11 +78,11 @@ export function Spray() {
     }
 
     const color = n.soap ? FOAM : WATER
-    let aimDist = n.reach
+    let aimDist = reach
     for (let r = 0; r < RAYS_PER_FRAME; r++) {
       // First ray goes dead center so the crosshair is honest.
       sampleDir(rayDir, n, r === 0)
-      const hit = castSprayRay(camera.position, rayDir, n.reach)
+      const hit = castSprayRay(camera.position, rayDir, reach)
       if (!hit) continue
       const d = hit.distance
       if (r === 0) aimDist = d
@@ -87,11 +90,11 @@ export function Spray() {
       if (surface && hit.uv) {
         // Spread each ray's share so a texel inside the footprint loses
         // about `rate` dirt per second, whatever the pattern's size.
-        const f = pressureFalloff(n, d)
+        const f = pressureFalloff(n, d / mods.reach)
         const radius = n.brush + n.brushGrow * d
         const coverage = (footprint(n, d, radius) * 6) / (RAYS_PER_FRAME * Math.PI * radius * radius)
-        if (n.soap) surface.soapStamp(hit.uv, radius, n.rate * dt * coverage)
-        else surface.stamp(hit.uv, radius, n.rate * f * dt * coverage, n.pressure * f)
+        if (n.soap) surface.soapStamp(hit.uv, radius, n.rate * mods.soapRate * dt * coverage)
+        else surface.stamp(hit.uv, radius, n.rate * mods.rate * f * dt * coverage, n.pressure * mods.pressure * f)
       }
       // Splash
       if (Math.random() < (n.soap ? 0.35 : 0.7)) {

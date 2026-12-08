@@ -1,0 +1,7 @@
+{
+  "$comment": "Progression: the base screen (job board) and the payday screen. Leaves the game on the payday screen, so it runs late.",
+  "views": [
+    { "name": "base-job-board", "phase": "playing", "eval": "window.__pwc?.game.getState().goToBase?.()" },
+    { "name": "payday", "phase": "playing", "eval": "window.__pwc?.cleanAll()", "settleMs": 2500 }
+  ]
+}
