@@ -1,0 +1,23 @@
+/* Cash popups around the crosshair (CashPopups.tsx). */
+.cash-layer { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.cash-pop {
+  position: absolute; left: 0; top: 0; opacity: 0;
+  display: flex; flex-direction: column; align-items: center; white-space: nowrap;
+  will-change: transform, opacity;
+}
+.cash-amt {
+  font-size: 30px; font-weight: 900; letter-spacing: .01em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 1.5px rgba(40, 24, 0, .75);
+  text-shadow: 0 2px 0 rgba(60, 36, 0, .55), 0 0 14px rgba(255, 200, 60, .55), 0 3px 8px rgba(0, 0, 0, .5);
+}
+.cash-label {
+  margin-top: 3px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: #fff; opacity: .9; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .5);
+}
+.cash-merged .cash-amt {
+  font-size: 18px; -webkit-text-stroke: 1px rgba(10, 30, 0, .6);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 0 8px rgba(140, 240, 120, .45), 0 2px 5px rgba(0, 0, 0, .5);
+}
+.cash-banner .cash-amt { font-size: 36px; text-shadow: 0 2px 0 rgba(0, 40, 10, .55), 0 0 18px rgba(120, 240, 140, .7), 0 3px 8px rgba(0, 0, 0, .5); }
+.cash-banner .cash-label { font-size: 14px; }

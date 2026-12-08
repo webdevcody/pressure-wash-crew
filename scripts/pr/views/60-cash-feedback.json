@@ -1,0 +1,12 @@
+{
+  "$comment": "Cash feedback: +$ popups, the merged grime ticker, the counting wallet and stain sparkles, triggered through the debug earn() (same path as real payouts). Timers end within a second.",
+  "views": [
+    {
+      "name": "cash-popups",
+      "phase": "playing",
+      "pose": { "pos": [2.1, 1, -0.8], "lookAt": [2.1, 0.9, -3] },
+      "eval": "(() => { const g = window.__pwc; if (!g?.earn) return; const s = g.runtime.surfaces.find((x) => x.def.id === 'house-front'); const p = (k) => Math.min(k, s.patchCount); g.earn({ reason: 'grime', amount: 4, scaled: true, label: 'Grime' }); g.earn({ reason: 'stain', amount: 12, label: 'Mildew', surface: s, patch: p(1), stain: s.patchType[p(1)] }); setTimeout(() => g.earn({ reason: 'stain', amount: 30, label: 'Oil stain', surface: s, patch: p(2), stain: s.patchType[p(2)] }), 120) })()",
+      "settleMs": 350
+    }
+  ]
+}

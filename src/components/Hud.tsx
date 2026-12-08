@@ -3,7 +3,8 @@ import { AimHint, Crosshair, NozzlePicker } from './NozzleHud'
 import { HudHint } from './ControlsHelp'
 import { jobById } from '../game/progression/jobs'
 import { useProgress } from '../game/progression/progress'
-import { formatMoney } from '../game/progression/economy'
+import { Wallet } from '../effects/cash/Wallet'
+import { HudFeatures } from '../hud/HudFeatures'
 
 export function Hud() {
   const elapsed = useGame((s) => s.elapsed)
@@ -11,7 +12,6 @@ export function Hud() {
   const surfaces = useGame((s) => s.surfaces)
   const job = jobById(useGame((s) => s.jobId))
   const bestTime = useProgress((s) => (job ? (s.jobs[job.id]?.bestTime ?? null) : null))
-  const money = useProgress((s) => s.money)
   const pct = Math.max(0, remaining * 100)
 
   return (
@@ -31,8 +31,8 @@ export function Hud() {
         <div className="hud-time">{formatTime(elapsed)}</div>
         {bestTime != null && <div className="hud-best">Best {formatTime(bestTime)}</div>}
         {job && <div className="hud-best">Par {formatTime(job.parTime)}</div>}
-        <div className="hud-money" id="hud-money">
-          {formatMoney(money)}
+        <div className="hud-money">
+          <Wallet id="hud-money" />
         </div>
       </div>
 
@@ -51,6 +51,8 @@ export function Hud() {
       <NozzlePicker />
 
       <HudHint />
+
+      <HudFeatures />
     </div>
   )
 }
