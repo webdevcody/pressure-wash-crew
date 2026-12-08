@@ -7,7 +7,8 @@ Everything here is data. Add content by adding a file; tune it by changing numbe
 | Global money rules (grime $/m², spotless bonus, speed bonus, `payScale`, `priceScale`) | `economy.ts` |
 | A job | `jobs/<nn>-<id>.ts` (a `JobDef`, see `jobs.ts`) |
 | An upgrade | `upgrades/<nn>-<id>.ts` (an `UpgradeDef`, see `upgrades.ts`) |
-| A store section | `sections/<nn>-<id>.ts`; its items are the upgrades whose `section` names it |
+| A store section | `sections/<nn>-<id>.ts`; its items are the upgrades whose `section` names it. The walkable store gives it a shelf unit and sign by itself |
+| How an upgrade looks on the shelf and in the van | `src/components/lot/models/<nn>-<name>.ts` (matched by effect; unmatched upgrades show as a box in the section color) |
 | A stain type | `src/game/stain-types/<nn>-<id>.ts` (see the README there) |
 | A new kind of upgrade effect | a key in `modifiers.ts`, then read `runtime.modifiers.<key>` where it applies |
 | A new way to earn cash | call `earn()` from `earnings.ts` |

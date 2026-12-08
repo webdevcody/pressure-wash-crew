@@ -1,0 +1,10 @@
+{
+  "$comment": "Home base between jobs: the van and the hardware store. Each eval goes to the lot, then poses (pose(x, y, z, yaw, pitch)), because arriving puts you at the lot's spawn.",
+  "views": [
+    { "name": "lot-arrival", "phase": "playing", "eval": "window.__pwc?.game.getState().goToBase?.()", "settleMs": 1500 },
+    { "name": "lot-van-rear", "phase": "playing", "eval": "window.__pwc?.game.getState().goToBase?.(); window.__pwc?.pose(-6.6, 1, 8.6, 0.075, -0.087)", "settleMs": 1500 },
+    { "name": "lot-store-front", "phase": "playing", "eval": "window.__pwc?.game.getState().goToBase?.(); window.__pwc?.pose(0, 1, 6, 0, 0.08)", "settleMs": 1500 },
+    { "name": "lot-store-aisles", "phase": "playing", "eval": "window.__pwc?.game.getState().goToBase?.(); window.__pwc?.pose(0, 1, -6, 0, -0.03)", "settleMs": 1500 },
+    { "name": "lot-store-item", "phase": "playing", "eval": "window.__pwc?.game.getState().goToBase?.(); window.__pwc?.pose(-7.2, 1, -11.4, 0.494, -0.151)", "settleMs": 1500 }
+  ]
+}

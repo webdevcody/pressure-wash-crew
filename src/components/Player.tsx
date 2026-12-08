@@ -121,7 +121,8 @@ export function Player() {
     const b = body.current
     if (!b) return
     const { phase, paused } = useGame.getState()
-    const active = phase === 'playing' && !paused
+    // On a job: until paused. At the van and store: while the mouse is captured.
+    const active = phase === 'playing' ? !paused : phase === 'base' && document.pointerLockElement != null
     const k = runtime.keys
 
     let fx = 0

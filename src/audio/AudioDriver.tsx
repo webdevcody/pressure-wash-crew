@@ -49,7 +49,8 @@ export function AudioDriver() {
     const b = runtime.player
     if (!b || !audio.ctx) return
     const g = useGame.getState()
-    const active = g.phase === 'playing' && !g.paused
+    // Footsteps on a job and while walking around the van and store.
+    const active = (g.phase === 'playing' && !g.paused) || g.phase === 'base'
 
     const v = b.linvel()
     const vy = v.y

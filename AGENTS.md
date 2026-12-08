@@ -20,7 +20,7 @@ pnpm perf:baseline --channel chrome   # re-record main's real-GPU baseline (perf
 
 - `src/game/`: pure game logic and data (`store.ts` zustand, `runtime.ts` per-frame mutable state, `level1.ts` level data, `washSurface.ts` dirt masks, `stain-types/` one file per stain)
 - `src/game/progression/`: money, jobs, upgrades, store sections, save (`progress.ts`), gear effects (`gear.ts`), payouts
-- `src/components/base/`: between-jobs screens (job board, hardware store, van)
+- `src/components/lot/`: the walkable lot between jobs (van, hardware store, job board post); `src/components/base/`: its HTML side (wallet, look card, job board panel); `src/game/lot/`: lot layout and look-at/use
 - `src/components/`: R3F scene and HUD/screens; `src/components/washer/`: the spray, one component per job
 - `src/controls/`: per-feature control help for the menu and HUD; `src/scene/`: per-feature scene mounts
 - `src/dev/debug.ts`: `window.__pwc` debug API (dev builds, or any build with `?perf`); `?stats` shows an FPS panel
@@ -46,6 +46,9 @@ Add a feature through its own files, not by editing a shared list. Merges that d
 - Component styles: a `.css` file next to the component, imported by it, instead of `src/styles.css`.
 - Scene features (effects, audio, backdrops): add `src/scene/<nn>-<feature>.tsx` default-exporting a component; `SceneFeatures` mounts it inside the Canvas. Don't import it into `App.tsx`.
 - Sky, fog and lights: `src/components/Environment.tsx`; haze color, fog range and the camera's far plane: `src/game/atmosphere.ts`.
+- Scene features with colliders: add `src/scene/physics/<nn>-<feature>.tsx`; `PhysicsFeatures` mounts it inside `<Physics>`.
+- Places (yard vs. the lot between jobs): `src/game/places.ts`. A place's root group hides with `placeOf(phase)`; its fixed bodies set `userData={{ place }}` (untagged = yard) and the place gate enables only the current place's.
+- The lot (van + hardware store, `src/components/lot/`): store sections, items, van spots and job notes all come from the registries, so new content shows up there by itself. A store item's 3D look: add `src/components/lot/models/<nn>-<name>.ts` (first `match` wins, fallback is a box in the section color). Something new to look at and use: `addInteractable` in `src/game/lot/interact.ts`.
 - Stain types: add `src/game/stain-types/<nn>-<id>.ts` (hardness, payout, how it scatters per surface kind); see the README there. Keep existing numbers stable: a texel's stain is an index into file order.
 - Jobs, upgrades and store sections: add `src/game/progression/{jobs,upgrades,sections}/<nn>-<id>.ts`. Money rules and the `payScale` / `priceScale` dials live only in `src/game/progression/economy.ts`. See `src/game/progression/README.md`.
 - New kind of upgrade effect: add a key to `src/game/progression/modifiers.ts` and read `runtime.modifiers.<key>` where it applies.
